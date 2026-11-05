@@ -3,7 +3,7 @@ from typing import List, Optional
 
 from .api_client import ApiClientBase
 from .url_factory import grafana_url_f
-from config import GRAFANA_TOKEN
+from config import environment_configuration
 from schemas.dashboard import Dashboard, Visualization
 from .enums import RenderType
 
@@ -133,16 +133,6 @@ class GrafanaClient(ApiClientBase):
         }
 
 grafana_client = GrafanaClient(
-    bearer_token=GRAFANA_TOKEN
+    bearer_token=environment_configuration.grafana_token
 )
 
-async def main():
-    data = await grafana_client.get_visualizations_to_img(
-        dashboard_uid='ce82dsm22s7pcf',
-        panel_id=4
-    )
-    pass
-
-if __name__ == '__main__':
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(main())

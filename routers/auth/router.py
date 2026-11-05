@@ -12,7 +12,7 @@ from schemas.auth import UserCreate, UserLogin, UserResponse, TokenPair, Subject
 from database.cruds import CRUDManagerSQL
 from database import models
 
-from config import SECRET_KEY_REFRESH, SECRET_KEY
+from config import environment_configuration
 
 auth_router = APIRouter(
     prefix='/auth',
@@ -86,7 +86,7 @@ async def login(
         user: UserResponse = Depends(get_user)
 ):
     access_token = auth.create_jwt_token(
-            key=SECRET_KEY,
+            key=environment_configuration.secret_key,
             data=SubjectData(
                 login=user.login,
                 email=user.email
@@ -94,7 +94,7 @@ async def login(
     )
 
     refresh_token = auth.create_jwt_token(
-            key=SECRET_KEY_REFRESH,
+            key=environment_configuration.secret_key_refresh,
             exp_duration=240
         )
 
@@ -113,16 +113,16 @@ async def update_login(
         )]
 ):
 
-    if auth.verify_jwt_token(tokens.refresh_token, SECRET_KEY_REFRESH):
+    if auth.verify_jwt_token(tokens.refresh_token, environment_configuration.secret_key_refresh):
         new_access_token = auth.create_jwt_token(
-            key=SECRET_KEY,
+            key=environment_configuration.secret_key,
             data=SubjectData(
                 login='asdasd',
                 email='asd'
             )
         )
         new_refresh_token = auth.create_jwt_token(
-            key=SECRET_KEY_REFRESH,
+            key=environment_configuration.secret_key_refresh,
             exp_duration=240
         )
 

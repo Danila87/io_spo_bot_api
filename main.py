@@ -1,5 +1,4 @@
 import uvicorn
-import logging
 
 from fastapi import FastAPI
 
@@ -12,7 +11,18 @@ from routers.statistic.router import statistic_router
 from routers.song_event. router import song_event_router
 from prometheus_fastapi_instrumentator import Instrumentator
 
-app = FastAPI()
+from common_lib.api_clients.grafana_client import grafana_client
+
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("App started")
+    yield
+    print("App ended")
+    await grafana_client.close_session()
+
+app = FastAPI(lifespan=lifespan)
 
 
 app.include_router(
@@ -52,7 +62,6 @@ Instrumentator().instrument(app).expose(app)
 @app.get('/')
 def main():
     return 'Success'
-
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)

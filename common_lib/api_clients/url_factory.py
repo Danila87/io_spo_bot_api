@@ -1,4 +1,4 @@
-from config import GRAFANA_PORT, GRAFANA_HOST
+from config import environment_configuration
 from .enums import Protocols, RenderType
 
 class UrlFactoryBase:
@@ -61,7 +61,7 @@ class GrafanaUrlFactory(UrlFactoryBase):
         return f'{self.render_resource}/{render_type}/{dashboard_uid}/'
 
 grafana_url_f = GrafanaUrlFactory(
-    host=GRAFANA_HOST,
-    port=GRAFANA_PORT,
+    host=environment_configuration.grafana_host,
+    port=environment_configuration.grafana_port,
     protocol=Protocols.HTTP
 )

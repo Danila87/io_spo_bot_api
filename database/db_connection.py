@@ -9,13 +9,7 @@ from sqlalchemy.ext.asyncio import (
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
 
-from config import (
-    DB_USER,
-    DB_PASS,
-    DB_HOST,
-    DB_PORT,
-    DB_NAME
-)
+from config import environment_configuration
 
 class ConnectionError(Exception):
     def __init__(self, message):
@@ -107,11 +101,11 @@ class DBConnectionNoSQL(DBConnectionInterface):
 postgres_db = DBConnectionSQL(
     engine=PostgresEngine(
         credentials=Credentials(
-            DB_USER=DB_USER,
-            DB_PASS=DB_PASS,
-            DB_HOST=DB_HOST,
-            DB_PORT=DB_PORT,
-            DB_NAME=DB_NAME,
+            DB_USER=environment_configuration.db_user,
+            DB_PASS=environment_configuration.db_pass,
+            DB_HOST=environment_configuration.db_host,
+            DB_PORT=environment_configuration.db_port,
+            DB_NAME=environment_configuration.db_name,
         )
     )
 )

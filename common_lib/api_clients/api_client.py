@@ -16,7 +16,19 @@ class ApiClientBase:
             token
     ):
         self._token = token
+        self._session: Optional[aiohttp.ClientSession] = None
+        self._headers = self.get_headers_base()
 
+    @property
+    def session(self) -> aiohttp.ClientSession:
+        if self._session is None:
+            self._session = aiohttp.ClientSession()
+        return self._session
+
+    async def close_session(self):
+        if self._session is not None:
+            await self._session.close()
+        self._session = None
 
     def get_headers_base(
             self
@@ -57,19 +69,17 @@ class ApiClientBase:
             headers = self.get_headers_base()
         data = json.dumps(body) if isinstance(body, Dict) else body
         try:
-            async with aiohttp.ClientSession() as session:
+            async with self.session.post(
+                url=url,
+                headers=headers,
+                params=params,
+                data=data
+            ) as response:
 
-                async with session.post(
-                    url=url,
-                    headers=headers,
-                    params=params,
-                    data=data
-                ) as response:
+                if response.status == HTTPStatus.INTERNAL_SERVER_ERROR or response.status == HTTPStatus.UNAUTHORIZED:
+                    raise Exception(await response.text())
 
-                    if response.status == HTTPStatus.INTERNAL_SERVER_ERROR or response.status == HTTPStatus.UNAUTHORIZED:
-                        raise Exception(await response.text())
-
-                    return await self._parse_response(response)
+                return await self._parse_response(response)
 
         except Exception as e:
             logger.error(f'Произошла ошибка при выполнении операции POST по пути {response.url}.\nПараметры: {response.headers}.\nТекст ошибки {await response.text()}')
@@ -88,19 +98,16 @@ class ApiClientBase:
             headers = self.get_headers_base()
 
         try:
-            async with aiohttp.ClientSession() as session:
+            async with self.session.delete(
+                    url=url,
+                    headers=headers,
+                    params=params,
+                    data=body
+            ) as response:
+                if response.status == HTTPStatus.INTERNAL_SERVER_ERROR:
+                    raise Exception(await response.text())
 
-                async with session.post(
-                        url=url,
-                        headers=headers,
-                        params=params,
-                        body=body
-                ) as response:
-                    if response == HTTPStatus.INTERNAL_SERVER_ERROR:
-                        raise Exception(await response.text())
-
-                    return self._parse_response(response)
-
+                return await self._parse_response(response)
 
         except Exception:
             logger.error(
@@ -120,18 +127,16 @@ class ApiClientBase:
             headers = self.get_headers_base()
 
         try:
-            async with aiohttp.ClientSession() as session:
+            async with self.session.put(
+                    url=url,
+                    headers=headers,
+                    params=params,
+                    data=body
+            ) as response:
+                if response.status == HTTPStatus.INTERNAL_SERVER_ERROR:
+                    raise Exception(await response.text())
 
-                async with session.post(
-                        url=url,
-                        headers=headers,
-                        params=params,
-                        body=body
-                ) as response:
-                    if response == HTTPStatus.INTERNAL_SERVER_ERROR:
-                        raise Exception(await response.text())
-
-                    return self._parse_response(response)
+                return await self._parse_response(response)
 
 
         except Exception:
@@ -151,18 +156,19 @@ class ApiClientBase:
             headers = self.get_headers_base()
 
         try:
-            async with aiohttp.ClientSession() as session:
+            async with self.session.get(
+                    url=url,
+                    headers=headers,
+                    params=params,
+            ) as response:
+                if response.status == HTTPStatus.INTERNAL_SERVER_ERROR or response.status == HTTPStatus.UNAUTHORIZED:
+                    raise Exception(await response.text())
 
-                async with session.get(
-                        url=url,
-                        headers=headers,
-                        params=params,
-                ) as response:
-                    if response.status == HTTPStatus.INTERNAL_SERVER_ERROR or response.status == HTTPStatus.UNAUTHORIZED:
-                        raise Exception(await response.text())
-
-                    return await self._parse_response(response)
+                return await self._parse_response(response)
 
         except Exception as e:
             logger.error(
                 f'Произошла ошибка при выполнении операции GET по пути {url}.\nПараметры: {params}.\nТекст ошибки {e}')
+            raise Exception(
+                f'Произошла ошибка при выполнении операции GET'
+            )

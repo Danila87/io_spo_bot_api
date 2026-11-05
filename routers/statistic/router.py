@@ -4,7 +4,6 @@ from typing import List, Annotated, Optional
 from fastapi import APIRouter
 from fastapi.params import Query
 
-from io import BytesIO
 from common_lib.api_clients.grafana_client import grafana_client
 from fastapi.responses import FileResponse, Response
 

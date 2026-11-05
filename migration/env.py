@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 
-from config import DB_HOST, DB_PORT, DB_USER, DB_PASS, DB_NAME
+from config import environment_configuration
 from database.models import Base
 
 # this is the Alembic Config object, which provides
@@ -14,11 +14,11 @@ from database.models import Base
 config = context.config
 
 section = config.config_ini_section
-config.set_section_option(section, "DB_HOST", DB_HOST)
-config.set_section_option(section, "DB_PORT", DB_PORT)
-config.set_section_option(section, "DB_USER", DB_USER)
-config.set_section_option(section, "DB_PASS", DB_PASS)
-config.set_section_option(section, "DB_NAME", DB_NAME)
+config.set_section_option(section, "DB_HOST", environment_configuration.db_host)
+config.set_section_option(section, "DB_PORT", environment_configuration.db_port)
+config.set_section_option(section, "DB_USER", environment_configuration.db_user)
+config.set_section_option(section, "DB_PASS", environment_configuration.db_pass)
+config.set_section_option(section, "DB_NAME", environment_configuration.db_name)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

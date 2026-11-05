@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Optional, Union
 
 from fastapi import UploadFile
-from config import S3_ACCESS_KEY, S3_SECRET_KEY
+from config import environment_configuration
 from .interface import FileStorageInterface
 from .s3_storage import S3Storage
 from .local_storage import LocalStorage
@@ -45,8 +45,8 @@ class FileStorageManager:
 
 file_manager = FileStorageManager(
     strategy=S3Storage(
-        access_key=S3_ACCESS_KEY,
-        secret_key=S3_SECRET_KEY,
+        access_key=environment_configuration.s3_access_key,
+        secret_key=environment_configuration.s3_secret_key,
         bucket_name="s3-io-spo-bot",
         endpoint_url="https://s3.storage.selcloud.ru",
     )

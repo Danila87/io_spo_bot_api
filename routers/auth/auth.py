@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from fastapi.params import Depends
 from fastapi.security import OAuth2PasswordBearer
 
-from config import SECRET_KEY, SECRET_KEY_REFRESH
+from config import environment_configuration
 
 from database.cruds import CRUDManagerSQL
 from database import models
@@ -92,7 +92,7 @@ def verify_password(
 async def verify_user(
         token: str = Depends(oauth2_scheme)
 ) -> UserResponse:
-    token_data = verify_jwt_token(token, SECRET_KEY)
+    token_data = verify_jwt_token(token, environment_configuration.secret_key)
     subject = token_data.subject
 
     if user := await CRUDManagerSQL.get_data(
