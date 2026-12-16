@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 from contextlib import asynccontextmanager
 from typing import Union
@@ -8,9 +7,9 @@ from botocore.exceptions import ClientError
 from starlette.datastructures import UploadFile
 
 from .interface import FileStorageInterface
-from schemas.service import FileResponse, AdditionalPath
+from app.schemas.service import FileResponse, AdditionalPath
 
-from common_lib.logger import logger_router
+from app.common_lib.logger import logger_router
 
 # from config import S3_SSL_CERT
 

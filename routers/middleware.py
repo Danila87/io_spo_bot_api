@@ -1,8 +1,8 @@
 from functools import wraps
 
-from database import models
-from database.cruds import CRUDManagerSQL
-from schemas.service import RequestCreate
+from app.database import models
+from app.database import CRUDManagerSQL
+from app.schemas.service import RequestCreate
 
 
 def insert_user_request(func):

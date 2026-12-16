@@ -1,26 +1,42 @@
 from typing import Annotated, List, Optional
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Depends
 from fastapi.params import Body, Query
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from common_lib.background_tasks import insert_user_requests
-from common_lib.logger import logger_router as logger
-from database import models
-from database.cruds import CRUDManagerSQL, SongCruds
-from schemas import song as song_schemes
-from schemas.responses import (Meta, ResponseCreate, ResponseData,
-                               ResponseDelete)
+from app.common_lib.background_tasks import insert_user_requests
+from app.common_lib.logger import logger_router as logger
+from app.database import models
+
+from app.database.repo.song_categories import SongCategoryRepo
+from app.database.repo.song_cruds import SongCruds
+
+from app.schemas import song as song_schemes
+from app.schemas.responses import (Meta, ResponseCreate, ResponseData,
+                                   ResponseDelete)
+
+from app.database.repo.session import get_session
 
 SONG_CATEGORY_TAG = 'song_category'
 SONG_TAG = 'song'
 
 song_router = APIRouter(prefix='/songs', tags=['song_methods'])
 
+async def get_song_repository(
+    session: AsyncSession = Depends(get_session)
+) -> SongCruds:
+    return SongCruds(session=session)
+
+async def get_song_category_repo(
+        session: AsyncSession = Depends(get_session),
+) -> SongCategoryRepo:
+    return SongCategoryRepo(session=session)
+
 @song_router.post(
-    path='/',
+    path='/test',
     tags=['song'],
     summary='Добавить песню',
-    response_model=ResponseCreate[song_schemes.SongResponse]
+    response_model=ResponseData[song_schemes.SongResponse]
 )
 async def insert_song(
     songs: Annotated[
@@ -28,12 +44,37 @@ async def insert_song(
         Body(
             description="Тело песни"
         )
-    ]
+    ],
+    song_repo: SongCruds = Depends(get_song_repository),
+):
+
+    songs = await song_repo.delete_data(
+        row_ids=[45]
+    )
+
+    return ResponseCreate(
+            data=songs
+        )
+
+@song_router.post(
+    path='/',
+    tags=['song'],
+    summary='Добавить песню',
+    response_model=ResponseCreate[song_schemes.SongResponse],
+    description="Работает/проверено"
+)
+async def insert_song(
+    songs: Annotated[
+        List[song_schemes.SongCreate],
+        Body(
+            description="Тело песни"
+        )
+    ],
+    song_repo: SongCruds = Depends(get_song_repository)
 ):
 
     for song in songs:
-        if await CRUDManagerSQL.get_data(
-            model=models.Songs,
+        if await song_repo.get_data(
             row_filter={
                 'title': song.title,
                 'category': song.category,
@@ -45,30 +86,25 @@ async def insert_song(
                 detail=f'Данная песня уже существует в БД. Песня {song.title}'
             )
 
-    if data := await CRUDManagerSQL.insert_data(
-            model=models.Songs,
+    data = await song_repo.insert_data(
             body=[song.model_dump() for song in songs]
-    ):
-        return ResponseCreate(
-            data=data,
-            meta=Meta(total=len(data))
-        )
+    )
 
-    raise HTTPException(
-        status_code=500,
-        detail='Произошла ошибка на сервере'
+    return ResponseCreate(
+        data=data,
+        meta=Meta(total=len(data))
     )
 
 
 @song_router.get(
     path='/',
     tags=[SONG_TAG],
-    response_model=ResponseData[song_schemes.SongResponse],
-    summary='Получить песни'
+    response_model=ResponseData[song_schemes.SongResponseWithCategory],
+    summary='Получить песни',
+    description="Работает/проверено"
 )
 async def get_songs(
     bg_task: BackgroundTasks,
-    response: Response,
     song_ids: Annotated[
         List[int],
         Query(
@@ -93,14 +129,12 @@ async def get_songs(
             description="Создать записи в таблице запросов пользователей"
         )
     ] = False,
+    song_repo: SongCruds = Depends(get_song_repository)
 ):
 
-    row_filter = {"category": category_id} if category_id else None
-
-    songs = await CRUDManagerSQL.get_data(
-        model=models.Songs,
-        row_id=song_ids,
-        row_filter=row_filter
+    songs = await song_repo.get_songs(
+        song_ids=song_ids,
+        category_id=category_id,
     )
 
     if is_create_user_request and tg_user_id:
@@ -109,8 +143,6 @@ async def get_songs(
             tg_user_id=tg_user_id,
             data=songs
         )
-
-    response.headers['Content-Type'] = 'application/jsons'
 
     return ResponseData(
         data=songs,
@@ -121,7 +153,8 @@ async def get_songs(
     path='/search/',
     tags=[SONG_TAG],
     response_model=ResponseData[song_schemes.SongResponse],
-    summary='Поиск песен по названию'
+    summary='Поиск песен по названию',
+    description="Работает/проверено"
 )
 async def search_songs_by_title(
     title_song: Annotated[
@@ -159,7 +192,8 @@ async def update_song_by_id(
         Body(
             description="Тело песни"
         )
-    ]
+    ],
+    song_repo: SongCruds = Depends(get_song_repository)
 ):
 
     return await CRUDManagerSQL.update_data(
@@ -172,8 +206,9 @@ async def update_song_by_id(
 @song_router.delete(
     path='/',
     tags=[SONG_TAG],
-    response_model=ResponseDelete,
-    summary='Удалить песню'
+    response_model=ResponseDelete[song_schemes.SongResponse],
+    summary='Удалить песню',
+    description="Работает/проверено"
 )
 async def delete_song_by_id(
     song_ids: Annotated[
@@ -182,15 +217,16 @@ async def delete_song_by_id(
             description="Id песни"
         )
     ],
+    song_repo: SongCruds = Depends(get_song_repository)
 ):
 
-    deleted_ids = await CRUDManagerSQL.delete_data(
-            model=models.Songs,
-            row_id=song_ids
+    deleted_rows = await song_repo.delete_data(
+        row_ids=song_ids
     )
+
     return ResponseDelete(
-        data=deleted_ids,
-        meta=Meta(total=len(deleted_ids))
+        deleted_rows=deleted_rows,
+        meta=Meta(total=len(deleted_rows))
     )
 
 
@@ -198,7 +234,8 @@ async def delete_song_by_id(
     path='/categories/',
     tags=[SONG_CATEGORY_TAG],
     response_model=ResponseData[song_schemes.CategorySongResponse],
-    summary='Получить категории песен'
+    summary='Получить категории песен',
+    description="Работает/проверено"
 )
 async def get_categories(
     category_ids: Annotated[
@@ -212,13 +249,13 @@ async def get_categories(
         Query(
             description="Вернуть категории у которых нет родителя. В случае true из переданных category_ids вернет только те, у которых нет родителя"
         )
-    ] = False
+    ] = False,
+    song_category_repo: SongCategoryRepo = Depends(get_song_category_repo)
 ):
     row_filter = {"parent_id": None} if is_only_parents else {}
 
-    categories = await CRUDManagerSQL.get_data(
-        model=models.CategorySong,
-        row_id=category_ids,
+    categories = await song_category_repo.get_data(
+        row_ids=category_ids,
         row_filter=row_filter
     )
 
@@ -239,11 +276,11 @@ async def get_childs_categories(
         Query(
             description="Id категории, детей которой нужно получить"
         )
-    ] = None
+    ] = None,
+    category_repo: SongCategoryRepo = Depends(get_song_category_repo)
 ):
 
-    categories = await CRUDManagerSQL.get_data(
-        model=models.CategorySong,
+    categories = await category_repo.get_data(
         row_filter={
             'parent_id': category_id
         }
@@ -259,7 +296,8 @@ async def get_childs_categories(
     path='/categories/',
     tags=[SONG_CATEGORY_TAG],
     summary='Добавить категорию',
-    response_model=ResponseCreate[song_schemes.CategorySongResponse]
+    response_model=ResponseCreate[song_schemes.CategorySongResponse],
+    description="Работает/проверено"
 )
 async def insert_category(
     categories: Annotated[
@@ -267,12 +305,11 @@ async def insert_category(
         Body(
             description="Тело категории"
         )
-    ]
+    ],
+    category_repo: SongCategoryRepo = Depends(get_song_category_repo)
 ):
-
     for category in categories:
-        if await CRUDManagerSQL.get_data(
-            model=models.CategorySong,
+        if await category_repo.get_data(
             row_filter={
                 'name': category.name
             }
@@ -283,19 +320,13 @@ async def insert_category(
                 detail='Данная категория уже существует в БД'
             )
 
-    if new_categories := await CRUDManagerSQL.insert_data(
-            model=models.CategorySong,
+    new_categories = await category_repo.insert_data(
             body=[category.model_dump() for category in categories]
-    ):
+    )
 
-        return ResponseCreate(
-            data=new_categories,
-            meta=Meta(total=len(new_categories))
-        )
-
-    raise HTTPException(
-        status_code=500,
-        detail={'Произошла ошибка при создании категории.'}
+    return ResponseCreate(
+        data=new_categories,
+        meta=Meta(total=len(new_categories))
     )
 
 
@@ -328,16 +359,16 @@ async def delete_category(
         Query(
             description="Id категории"
         )
-    ]
+    ],
+    category_repo: SongCategoryRepo = Depends(get_song_category_repo)
 ):
 
-    deleted_ids = await CRUDManagerSQL.delete_data(
-            model=models.CategorySong,
-            row_id=category_ids
+    deleted_rows = await category_repo.delete_data(
+            row_ids=category_ids
     )
 
     return ResponseDelete(
-        deleted_ids=deleted_ids,
-        meta=Meta(total=len(deleted_ids)),
+        deleted_rows=deleted_rows,
+        meta=Meta(total=len(deleted_rows)),
     )
 

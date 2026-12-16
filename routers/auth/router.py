@@ -7,10 +7,10 @@ from . import auth
 
 from fastapi import APIRouter, HTTPException
 
-from schemas.auth import UserCreate, UserLogin, UserResponse, TokenPair, SubjectData
+from app.schemas.auth import UserCreate, UserLogin, UserResponse, TokenPair, SubjectData
 
-from database.cruds import CRUDManagerSQL
-from database import models
+from app.database import CRUDManagerSQL
+from ...database import models
 
 from config import environment_configuration
 

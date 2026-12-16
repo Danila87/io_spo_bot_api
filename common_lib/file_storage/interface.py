@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Optional, Union
+from typing import Union
 
 from fastapi import UploadFile
-from schemas.service import FileResponse, AdditionalPath
+from app.schemas.service import FileResponse, AdditionalPath
 
 
 class FileStorageInterface(ABC):

@@ -5,13 +5,13 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.params import Body, Query
 from starlette.responses import JSONResponse, Response
 
-from common_lib.file_storage.file_manager import file_manager
-from common_lib.logger import logger_router as logger
-from database import models
-from database.cruds import CRUDManagerSQL
-from schemas import methodical_book as mb_schemes
-from schemas.responses import Meta, ResponseCreate, ResponseData
-from schemas.service import AdditionalPath
+from app.common_lib.file_storage.file_manager import file_manager
+from app.common_lib.logger import logger_router as logger
+from app.database import models
+from app.database import CRUDManagerSQL
+from app.schemas import methodical_book as mb_schemes
+from app.schemas.responses import Meta, ResponseCreate, ResponseData
+from app.schemas.service import AdditionalPath
 
 methodical_book_router = APIRouter(prefix='/methodical_book', tags=['methodical_book'])
 

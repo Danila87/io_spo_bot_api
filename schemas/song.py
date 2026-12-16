@@ -1,4 +1,6 @@
-from pydantic import BaseModel, ConfigDict
+from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, Field, AliasPath
 
 
 class SongCreate(BaseModel):
@@ -33,7 +35,6 @@ class SongResponse(SongCreate):
     """
 
     id: int
-
     model_config = ConfigDict(
         from_attributes=True,
         json_schema_extra={
@@ -47,6 +48,9 @@ class SongResponse(SongCreate):
             }
         }
     )
+
+class SongResponseWithCategory(SongResponse):
+    category_name: Optional[str] = Field(default=None, validation_alias=AliasPath("rel_category", "name"))
 
 
 class CategorySongCreate(BaseModel):

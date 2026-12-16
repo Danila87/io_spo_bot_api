@@ -1,12 +1,11 @@
 from pathlib import Path
-from typing import Optional, Union
+from typing import Union
 
 from fastapi import UploadFile
 from config import environment_configuration
 from .interface import FileStorageInterface
 from .s3_storage import S3Storage
-from .local_storage import LocalStorage
-from schemas.service import FileResponse, AdditionalPath
+from app.schemas.service import FileResponse, AdditionalPath
 
 
 class FileStorageManager:

@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Query, Body
 
-from database.models import SongEvents
-from schemas import song_event as se_schemas
-from schemas.responses import ResponseData, Meta, ResponseCreate, ResponseDelete
-from database.cruds import SongEventCruds, CRUDManagerSQL
+from app.database.models import SongEvents
+from app.schemas import song_event as se_schemas
+from app.schemas.responses import ResponseData, Meta, ResponseCreate, ResponseDelete
+from app.database import SongEventCruds, CRUDManagerSQL
 
-from typing import List, Annotated, Dict
+from typing import List, Annotated
 
 song_event_router = APIRouter(prefix='/song-events', tags=['song_events'])
 

@@ -98,8 +98,7 @@ class DBConnectionNoSQL(DBConnectionInterface):
     def test_connection(self):
         pass
 
-postgres_db = DBConnectionSQL(
-    engine=PostgresEngine(
+pg_engine = PostgresEngine(
         credentials=Credentials(
             DB_USER=environment_configuration.db_user,
             DB_PASS=environment_configuration.db_pass,
@@ -107,5 +106,8 @@ postgres_db = DBConnectionSQL(
             DB_PORT=environment_configuration.db_port,
             DB_NAME=environment_configuration.db_name,
         )
-    )
+)
+
+postgres_db = DBConnectionSQL(
+    engine=pg_engine
 )

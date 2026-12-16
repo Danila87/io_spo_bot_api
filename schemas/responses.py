@@ -28,10 +28,10 @@ class ResponseCreate(BaseModel, Generic[T]):
     meta: Optional[Meta] = None
 
 
-class ResponseDelete(BaseModel):
+class ResponseDelete(BaseModel, Generic[T]):
     """
     Класс для возврата данных при удалении
     """
+    deleted_rows: List[T]
     message: Optional[str] = 'Запись успешно удалена'
-    deleted_ids: Optional[List[int]] = None
     meta: Optional[Meta] = None

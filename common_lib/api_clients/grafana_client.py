@@ -1,10 +1,9 @@
-import asyncio
-from typing import List, Optional
+from typing import List
 
 from .api_client import ApiClientBase
 from .url_factory import grafana_url_f
 from config import environment_configuration
-from schemas.dashboard import Dashboard, Visualization
+from app.schemas.dashboard import Dashboard, Visualization
 from .enums import RenderType
 
 class GrafanaClient(ApiClientBase):

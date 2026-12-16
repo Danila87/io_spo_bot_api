@@ -1,7 +1,7 @@
 import jwt
 import bcrypt
 from datetime import datetime, timedelta, timezone
-from typing import Optional, Union, Dict
+from typing import Optional, Union
 
 from fastapi import HTTPException
 from fastapi.params import Depends
@@ -9,10 +9,10 @@ from fastapi.security import OAuth2PasswordBearer
 
 from config import environment_configuration
 
-from database.cruds import CRUDManagerSQL
-from database import models
+from app.database import CRUDManagerSQL
+from app.database import models
 
-from schemas.auth import SubjectData, TokenData, UserResponse
+from app.schemas.auth import SubjectData, TokenData, UserResponse
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
