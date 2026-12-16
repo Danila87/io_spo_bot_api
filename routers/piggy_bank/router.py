@@ -5,14 +5,14 @@ from fastapi import APIRouter, BackgroundTasks, File, HTTPException, UploadFile
 from fastapi.params import Body, Query
 from starlette.responses import JSONResponse, Response
 
-from app.common_lib.background_tasks import insert_user_requests
-from app.common_lib.file_storage.file_manager import file_manager
-from app.common_lib.logger import logger_router as logger
-from app.database import models
-from app.database import CRUDManagerSQL, GameCruds, KTDCruds, LegendCruds
-from app.schemas import pyggy_bank as pb_schemes
-from app.schemas.responses import Meta, ResponseCreate, ResponseData
-from app.schemas.service import AdditionalPath
+from common_lib.background_tasks import insert_user_requests
+from common_lib.file_storage.file_manager import file_manager
+from common_lib.logger import logger_router as logger
+from database import models
+from database import CRUDManagerSQL, GameCruds, KTDCruds, LegendCruds
+from schemas import pyggy_bank as pb_schemes
+from schemas.responses import Meta, ResponseCreate, ResponseData
+from schemas.service import AdditionalPath
 
 
 PIGGY_BANK_GROUP_TAG = 'piggy_bank_group'

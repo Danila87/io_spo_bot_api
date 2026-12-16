@@ -1,7 +1,7 @@
-from app.common_lib.logger import logger_router
-from app.database.db_connection import postgres_db
+from common_lib.logger import logger_router
+from database.db_connection import postgres_db
 
-from app.schemas import pyggy_bank as pb_schemes
+from schemas import pyggy_bank as pb_schemes
 
 
 from sqlalchemy import select
@@ -11,12 +11,12 @@ from typing import (
     Dict,
 )
 
-from app.database.models import (
+from database.models import (
     PiggyBankLegends,
     PiggyBankGroupsForLegend,
 )
 
-from app.database import BaseCRUDs
+from database import BaseCRUDs
 
 class LegendCruds(BaseCRUDs):
 

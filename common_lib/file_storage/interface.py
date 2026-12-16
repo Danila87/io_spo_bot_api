@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Union
 
 from fastapi import UploadFile
-from app.schemas.service import FileResponse, AdditionalPath
+from schemas.service import FileResponse, AdditionalPath
 
 
 class FileStorageInterface(ABC):

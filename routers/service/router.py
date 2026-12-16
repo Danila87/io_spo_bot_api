@@ -4,13 +4,13 @@ from fastapi import APIRouter, HTTPException
 from fastapi.params import Body, Query
 from starlette.responses import JSONResponse
 
-from app.database.models import Reviews
-from app.schemas import service as sc_schemes
+from database.models import Reviews
+from schemas import service as sc_schemes
 
-from app.database import models
-from app.database import CRUDManagerSQL
-from app.schemas.responses import ResponseData, Meta
-from app.schemas.service import ReviewCreate, ReviewResponse
+from database import models
+from database import CRUDManagerSQL
+from schemas.responses import ResponseData, Meta
+from schemas.service import ReviewCreate, ReviewResponse
 
 router_service = APIRouter(
     prefix='/service',

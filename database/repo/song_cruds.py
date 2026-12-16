@@ -1,6 +1,6 @@
 from sqlalchemy.orm import joinedload
 
-from app.database.db_connection import postgres_db
+from database.db_connection import postgres_db
 
 from sqlalchemy import select
 from fuzzywuzzy import fuzz
@@ -9,12 +9,12 @@ from typing import (
     List, Optional,
 )
 
-from app.database.models import (
+from database.models import (
     CategorySong,
     Songs,
 )
 
-from app.database.repo.base import BaseRepo
+from database.repo.base import BaseRepo
 
 
 class SongCruds(BaseRepo[Songs]):

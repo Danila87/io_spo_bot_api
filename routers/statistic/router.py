@@ -4,11 +4,11 @@ from typing import Annotated, Optional
 from fastapi import APIRouter
 from fastapi.params import Query
 
-from app.common_lib.api_clients.grafana_client import grafana_client
+from common_lib.api_clients.grafana_client import grafana_client
 from fastapi.responses import Response
 
-from app.schemas.dashboard import Dashboard, Visualization
-from app.schemas.responses import ResponseData, Meta
+from schemas.dashboard import Dashboard, Visualization
+from schemas.responses import ResponseData, Meta
 
 statistic_router = APIRouter(prefix='/statistic', tags=['statistic'])
 

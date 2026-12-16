@@ -5,7 +5,7 @@ from fastapi import UploadFile
 from config import environment_configuration
 from .interface import FileStorageInterface
 from .s3_storage import S3Storage
-from app.schemas.service import FileResponse, AdditionalPath
+from schemas.service import FileResponse, AdditionalPath
 
 
 class FileStorageManager:

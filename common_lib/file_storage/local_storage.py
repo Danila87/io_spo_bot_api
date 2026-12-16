@@ -8,7 +8,7 @@ from typing import Union
 
 from fastapi import UploadFile
 
-from app.schemas.service import AdditionalPath, FileResponse
+from schemas.service import AdditionalPath, FileResponse
 from .interface import FileStorageInterface
 from ..logger import logger_router as logger
 

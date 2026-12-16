@@ -1,8 +1,8 @@
-from app.database.models import (
+from database.models import (
     CategorySong,
 )
 
-from app.database.repo.base import BaseRepo
+from database.repo.base import BaseRepo
 
 class SongCategoryRepo(BaseRepo[CategorySong]):
     model = CategorySong

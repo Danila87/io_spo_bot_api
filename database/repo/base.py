@@ -10,7 +10,7 @@ from typing import (
     TypeVar, Generic
 )
 
-from app.database.models import (
+from database.models import (
     Base,
     # Songs,
     # PiggyBankKTD,
@@ -131,16 +131,18 @@ class BaseRepo(Generic[ModelT]):
 
     async def update_data(
             self,
-            row_id: int,
             body: Dict
-    ) -> bool:
+    ) -> ModelT:
         primary_key = self.get_primary_key()
 
-        query = update(self.model).filter(primary_key == row_id).values(**body)
-        await self._session.execute(query)
+        if primary_key.name not in body.keys():
+            raise KeyError("Не найден первичный ключ в данных")
 
-        await self._session.flush()
-        return True
+        query = update(self.model).where(primary_key == body["id"]).values(**body).returning(self.model)
+
+        result = await self._session.scalars(query)
+
+        return result.first()
 
     # @classmethod
     # async def search_by_title(

@@ -1,9 +1,9 @@
 from datetime import datetime, timedelta
 
-from app.common_lib.logger import logger_router
-from app.database.db_connection import postgres_db
+from common_lib.logger import logger_router
+from database.db_connection import postgres_db
 
-from app.schemas.song_event import SongEventCreate, SongEventCreateWithSong
+from schemas.song_event import SongEventCreate, SongEventCreateWithSong
 
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -15,12 +15,12 @@ from typing import (
     Optional
 )
 
-from app.database.models import (
+from database.models import (
     SongEvents,
     SongsForSongsEvent
 )
 
-from app.database import BaseCRUDs
+from database import BaseCRUDs
 
 class SongEventCruds(BaseCRUDs):
     @classmethod

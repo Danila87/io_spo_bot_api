@@ -1,8 +1,8 @@
-import uvicorn
+from contextlib import asynccontextmanager
 
+import uvicorn
 from fastapi import FastAPI
 
-from routers.song.router import song_router
 # from routers.service.router import router_service
 # from routers.piggy_bank.router import piggy_bank_router
 # from routers.methodical_book.router import methodical_book_router
@@ -10,10 +10,11 @@ from routers.song.router import song_router
 # from routers.statistic.router import statistic_router
 # from routers.song_event. router import song_event_router
 from prometheus_fastapi_instrumentator import Instrumentator
+from starlette import status
 
 from common_lib.api_clients.grafana_client import grafana_client
+from routers.song.router import song_router
 
-from contextlib import asynccontextmanager
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -22,13 +23,14 @@ async def lifespan(app: FastAPI):
     print("App ended")
     await grafana_client.close_session()
 
+
 app = FastAPI(lifespan=lifespan)
 
 
 app.include_router(
     router=song_router,
-    #dependencies=[Depends(verify_user)]
-    )
+    # dependencies=[Depends(verify_user)]
+)
 
 # app.include_router(
 #     router=song_event_router,
@@ -59,9 +61,19 @@ app.include_router(
 
 Instrumentator().instrument(app).expose(app)
 
-@app.get('/')
+
+@app.get("/")
 def main():
-    return 'Success'
+    return "Success"
+
+
+@app.get(
+    "/health-check",
+    status_code=status.HTTP_200_OK,
+)
+def health_check():
+    return {"status": "ok"}
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)

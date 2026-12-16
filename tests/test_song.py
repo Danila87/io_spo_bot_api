@@ -9,7 +9,7 @@ def test_get_songs_one():
     assert response.status_code == 200
 
 def test_get_songs_by_category():
-    response = client.get("/songssadasd", params={"category_id": 1})
+    response = client.get("/songs", params={"category_id": 1})
     assert response.status_code == 200
 
 def test_insert_song():

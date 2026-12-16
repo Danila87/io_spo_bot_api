@@ -9,10 +9,10 @@ from fastapi.security import OAuth2PasswordBearer
 
 from config import environment_configuration
 
-from app.database import CRUDManagerSQL
-from app.database import models
+from database import CRUDManagerSQL
+from database import models
 
-from app.schemas.auth import SubjectData, TokenData, UserResponse
+from schemas.auth import SubjectData, TokenData, UserResponse
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 

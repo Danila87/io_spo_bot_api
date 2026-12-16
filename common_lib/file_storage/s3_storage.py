@@ -7,9 +7,9 @@ from botocore.exceptions import ClientError
 from starlette.datastructures import UploadFile
 
 from .interface import FileStorageInterface
-from app.schemas.service import FileResponse, AdditionalPath
+from schemas.service import FileResponse, AdditionalPath
 
-from app.common_lib.logger import logger_router
+from common_lib.logger import logger_router
 
 # from config import S3_SSL_CERT
 

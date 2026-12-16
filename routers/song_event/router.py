@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Query, Body
 
-from app.database.models import SongEvents
-from app.schemas import song_event as se_schemas
-from app.schemas.responses import ResponseData, Meta, ResponseCreate, ResponseDelete
-from app.database import SongEventCruds, CRUDManagerSQL
+from database.models import SongEvents
+from schemas import song_event as se_schemas
+from schemas.responses import ResponseData, Meta, ResponseCreate, ResponseDelete
+from database import SongEventCruds, CRUDManagerSQL
 
 from typing import List, Annotated
 

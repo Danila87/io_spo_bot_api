@@ -1,7 +1,7 @@
 from typing import Any
 
-from app.database import models
-from app.schemas.service import RequestCreate
+from database import models
+from schemas.service import RequestCreate
 
 
 async def insert_user_requests(

@@ -3,7 +3,7 @@ from typing import List
 from .api_client import ApiClientBase
 from .url_factory import grafana_url_f
 from config import environment_configuration
-from app.schemas.dashboard import Dashboard, Visualization
+from schemas.dashboard import Dashboard, Visualization
 from .enums import RenderType
 
 class GrafanaClient(ApiClientBase):
