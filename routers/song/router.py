@@ -1,6 +1,5 @@
 from typing import Annotated
 
-from routers.common.responses import RESPONSES
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.params import Body, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,9 +8,10 @@ from common_lib.background_tasks import insert_user_requests
 from common_lib.logger import logger_router as logger
 from database.repo.session import get_session
 from database.repo.song_categories import SongCategoryRepo
-from database.repo.song_cruds import SongCruds
+from database.repo.songs import SongCruds
+from routers.common.responses import RESPONSES
 from schemas import song as song_schemes
-from schemas.responses import Meta, ResponseCreate, ResponseData, ResponseDelete
+from schemas.responses import Meta, ResponseCreate, ResponseData, ResponseDelete, ResponseUpdate
 
 SONG_CATEGORY_TAG = "song_category"
 SONG_TAG = "song"
@@ -98,9 +98,6 @@ async def get_songs(
     if is_create_user_request and tg_user_id:
         bg_task.add_task(func=insert_user_requests, tg_user_id=tg_user_id, data=songs)
 
-    if song_ids and not songs:
-        raise HTTPException(status_code=404, detail="Данной записи не существует в БД")
-
     return ResponseData(data=songs, meta=Meta(total=len(songs)))
 
 
@@ -110,6 +107,7 @@ async def get_songs(
     summary="Обновить песню",
     description="Работает",
     status_code=status.HTTP_200_OK,
+    response_model=ResponseUpdate[song_schemes.SongResponse],
 )
 async def update_song_by_id(
     song: Annotated[song_schemes.SongResponse, Body(description="Тело песни")],
@@ -122,8 +120,14 @@ async def update_song_by_id(
             status_code=400, detail="Попытка обновления несуществующей записи"
         )
 
-    return await song_repo.update_data(body=song.model_dump())
+    updated_song = await song_repo.update_data(
+        row_id=song.id,
+        body=song.model_dump()
+    )
 
+    return ResponseUpdate(
+        updated_row=updated_song,
+    )
 
 @song_router.delete(
     path="/",
@@ -239,6 +243,7 @@ async def insert_category(
     tags=[SONG_CATEGORY_TAG],
     summary="Обновить категорию",
     status_code=status.HTTP_200_OK,
+    response_model=ResponseUpdate[song_schemes.CategorySongResponse],
 )
 async def update_category(
     category: Annotated[
@@ -253,7 +258,14 @@ async def update_category(
             status_code=400, detail="Попытка обновления несуществующей записи"
         )
 
-    return await category_repo.update_data(body=category.model_dump())
+    updated_category = await category_repo.update_data(
+        body=category.model_dump(),
+        row_id=category.id,
+    )
+
+    return ResponseUpdate(
+        updated_row=updated_category,
+    )
 
 
 @song_router.delete(

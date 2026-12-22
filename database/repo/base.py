@@ -1,14 +1,7 @@
-from sqlalchemy import select, inspect, update, delete
-from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Dict, Generic, List, Optional, Type, TypeVar, Union
 
-from typing import (
-    Type,
-    List,
-    Union,
-    Dict,
-    Optional,
-    TypeVar, Generic
-)
+from sqlalchemy import delete, inspect, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from database.models import (
     Base,
@@ -19,7 +12,6 @@ from database.models import (
     # RequestTypes,
     # Requests,
 )
-
 
 ModelT = TypeVar('ModelT', bound=Base)
 
@@ -131,6 +123,7 @@ class BaseRepo(Generic[ModelT]):
 
     async def update_data(
             self,
+            row_id: int,
             body: Dict
     ) -> ModelT:
         primary_key = self.get_primary_key()
@@ -138,7 +131,9 @@ class BaseRepo(Generic[ModelT]):
         if primary_key.name not in body.keys():
             raise KeyError("Не найден первичный ключ в данных")
 
-        query = update(self.model).where(primary_key == body["id"]).values(**body).returning(self.model)
+        body.pop(primary_key.name)
+
+        query = update(self.model).where(primary_key == row_id).values(**body).returning(self.model)
 
         result = await self._session.scalars(query)
 

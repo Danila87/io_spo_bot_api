@@ -3,8 +3,6 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 
-# from routers.service.router import router_service
-# from routers.piggy_bank.router import piggy_bank_router
 # from routers.methodical_book.router import methodical_book_router
 # from routers.auth.router import auth_router
 # from routers.statistic.router import statistic_router
@@ -13,6 +11,9 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from starlette import status
 
 from common_lib.api_clients.grafana_client import grafana_client
+
+# from routers.service.router import router_service
+from routers.piggy_bank.router import piggy_bank_router
 from routers.song.router import song_router
 
 
@@ -26,7 +27,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-
+# Полностью переписан под репозиторий и проверен на работоспособность
 app.include_router(
     router=song_router,
     # dependencies=[Depends(verify_user)]
@@ -36,10 +37,10 @@ app.include_router(
 #     router=song_event_router,
 # )
 #
-# app.include_router(
-#     router=piggy_bank_router,
-#     #dependencies=[Depends(verify_user)]
-# )
+app.include_router(
+    router=piggy_bank_router,
+    #dependencies=[Depends(verify_user)]
+)
 #
 # app.include_router(
 #     router=methodical_book_router,

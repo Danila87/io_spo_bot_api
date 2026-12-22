@@ -1,19 +1,17 @@
+from typing import (
+    List,
+    Optional,
+)
+
+from fuzzywuzzy import fuzz
+from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 
 from database.db_connection import postgres_db
-
-from sqlalchemy import select
-from fuzzywuzzy import fuzz
-
-from typing import (
-    List, Optional,
-)
-
 from database.models import (
     CategorySong,
     Songs,
 )
-
 from database.repo.base import BaseRepo
 
 
@@ -25,8 +23,8 @@ class SongCruds(BaseRepo[Songs]):
             song_ids: Optional[List[int]] = None,
             category_id: Optional[int] = None,
     ):
-        #query = select(self.model).join(self.model.rel_category).options(contains_eager(self.model.rel_category))
         query = select(self.model).options(joinedload(self.model.rel_category))
+
         if song_ids:
             query = query.filter(Songs.id.in_(song_ids))
 

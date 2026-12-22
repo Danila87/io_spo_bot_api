@@ -35,3 +35,12 @@ class ResponseDelete(BaseModel, Generic[T]):
     deleted_rows: List[T]
     message: Optional[str] = 'Запись успешно удалена'
     meta: Optional[Meta] = None
+
+class ResponseUpdate(BaseModel, Generic[T]):
+    """
+    Класс для возврата данных при обновлении
+    """
+    updated_row: T
+    message: Optional[str] = "Запись успешно обновлена"
+    meta: Optional[Meta] = None
+

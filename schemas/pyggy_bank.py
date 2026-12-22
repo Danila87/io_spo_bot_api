@@ -70,7 +70,7 @@ class PiggyBankBaseStructureCreate(BaseModel):
 
     title: str
     description: str
-    group_id: Union[List[int], int]
+    group_id: list[int]
 
     model_config = ConfigDict(
         from_attributes=True,
@@ -106,7 +106,7 @@ class PiggyBankBaseStructureResponse(BaseModel):
 
 class PiggyBankGameCreate(PiggyBankBaseStructureCreate):
 
-    type_id: Union[List[int], int]
+    type_id: list[int]
 
     model_config = ConfigDict(
         from_attributes=True,
