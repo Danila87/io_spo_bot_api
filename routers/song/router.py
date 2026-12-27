@@ -13,10 +13,10 @@ from routers.common.responses import RESPONSES
 from schemas import song as song_schemes
 from schemas.responses import Meta, ResponseCreate, ResponseData, ResponseDelete, ResponseUpdate
 
-SONG_CATEGORY_TAG = "song_category"
-SONG_TAG = "song"
+SONG_CATEGORY_TAG = ["song_category"]
+SONG_TAG = ["song"]
 
-song_router = APIRouter(prefix="/songs", tags=["song_methods"])
+song_router = APIRouter(prefix="/songs")
 
 
 async def get_song_repository(
@@ -33,7 +33,7 @@ async def get_song_category_repo(
 
 @song_router.post(
     path="/",
-    tags=["song"],
+    tags=SONG_TAG,
     summary="Добавить песню",
     response_model=ResponseCreate[song_schemes.SongResponse],
     description="Работает/проверено",
@@ -64,7 +64,7 @@ async def insert_song(
 
 @song_router.get(
     path="/",
-    tags=[SONG_TAG],
+    tags=SONG_TAG,
     response_model=ResponseData[song_schemes.SongResponseWithCategory],
     summary="Получить песни",
     description="Работает/проверено",
@@ -103,7 +103,7 @@ async def get_songs(
 
 @song_router.put(
     path="/",
-    tags=[SONG_TAG],
+    tags=SONG_TAG,
     summary="Обновить песню",
     description="Работает",
     status_code=status.HTTP_200_OK,
@@ -131,7 +131,7 @@ async def update_song_by_id(
 
 @song_router.delete(
     path="/",
-    tags=[SONG_TAG],
+    tags=SONG_TAG,
     response_model=ResponseDelete[song_schemes.SongResponse],
     summary="Удалить песню",
     description="Работает/проверено",
@@ -142,6 +142,13 @@ async def delete_song_by_id(
     song_repo: SongCruds = Depends(get_song_repository),
 ):
 
+    for song_id in song_ids:
+        if not (created_category := await song_repo.get_data(row_ids=[song_id])):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Не найдена песня с указанным id {song_id}"
+            )
+
     deleted_rows = await song_repo.delete_data(row_ids=song_ids)
 
     return ResponseDelete(deleted_rows=deleted_rows, meta=Meta(total=len(deleted_rows)))
@@ -149,7 +156,7 @@ async def delete_song_by_id(
 
 @song_router.get(
     path="/search/",
-    tags=[SONG_TAG],
+    tags=SONG_TAG,
     response_model=ResponseData[song_schemes.SongResponse],
     summary="Поиск песен по названию",
     description="Работает/проверено",
@@ -168,7 +175,7 @@ async def search_songs_by_title(
 
 @song_router.get(
     path="/categories/",
-    tags=[SONG_CATEGORY_TAG],
+    tags=SONG_CATEGORY_TAG,
     response_model=ResponseData[song_schemes.CategorySongResponse],
     summary="Получить категории песен",
     description="Работает/проверено",
@@ -194,7 +201,7 @@ async def get_categories(
 
 @song_router.get(
     path="/categories/childrens/",
-    tags=[SONG_CATEGORY_TAG],
+    tags=SONG_CATEGORY_TAG,
     response_model=ResponseData[song_schemes.CategorySongResponse],
     summary="Получить дочерние категории категорий",
 )
@@ -212,7 +219,7 @@ async def get_childs_categories(
 
 @song_router.post(
     path="/categories/",
-    tags=[SONG_CATEGORY_TAG],
+    tags=SONG_CATEGORY_TAG,
     summary="Добавить категорию",
     response_model=ResponseCreate[song_schemes.CategorySongResponse],
     description="Работает/проверено",
@@ -240,7 +247,7 @@ async def insert_category(
 
 @song_router.put(
     path="/categories/",
-    tags=[SONG_CATEGORY_TAG],
+    tags=SONG_CATEGORY_TAG,
     summary="Обновить категорию",
     status_code=status.HTTP_200_OK,
     response_model=ResponseUpdate[song_schemes.CategorySongResponse],
@@ -270,7 +277,7 @@ async def update_category(
 
 @song_router.delete(
     path="/categories/",
-    tags=[SONG_CATEGORY_TAG],
+    tags=SONG_CATEGORY_TAG,
     summary="Удалить категорию",
     response_model=ResponseDelete[song_schemes.CategorySongResponse],
     description="Работает/проверено",
@@ -280,6 +287,12 @@ async def delete_category(
     category_ids: Annotated[list[int], Query(description="Id категории")],
     category_repo: SongCategoryRepo = Depends(get_song_category_repo),
 ):
+    for category_id in category_ids:
+        if not (created_category := await category_repo.get_data(row_ids=[category_id])):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Не найдена категория с указанным id {category_id}"
+            )
 
     deleted_rows = await category_repo.delete_data(row_ids=category_ids)
 

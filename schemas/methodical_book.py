@@ -32,3 +32,17 @@ class MethodicalChaptersResponse(MethodicalChapterCreate):
             }
         }
     )
+
+class MethodicalChaptersUpdate(MethodicalChapterCreate):
+    id: int
+
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            "example": {
+                "id": 1,
+                "parent_id": 1,
+                "title": "Глава 1",
+            }
+        }
+    )

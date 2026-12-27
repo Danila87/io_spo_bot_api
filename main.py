@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 
-# from routers.methodical_book.router import methodical_book_router
+from routers.methodical_book.router import methodical_book_router
 # from routers.auth.router import auth_router
 # from routers.statistic.router import statistic_router
 # from routers.song_event. router import song_event_router
@@ -41,12 +41,12 @@ app.include_router(
     router=piggy_bank_router,
     #dependencies=[Depends(verify_user)]
 )
-#
-# app.include_router(
-#     router=methodical_book_router,
-#     #dependencies=[Depends(verify_user)]
-# )
-#
+
+app.include_router(
+    router=methodical_book_router,
+    #dependencies=[Depends(verify_user)]
+)
+
 # app.include_router(
 #     router=statistic_router
 # )

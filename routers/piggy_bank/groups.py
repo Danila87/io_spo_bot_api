@@ -77,6 +77,13 @@ async def delete_group(
     group_ids: Annotated[list[int], Query(description="ids удаляемых групп")],
     group_repo: GroupsRepo = Depends(get_groups_repo),
 ):
+    for group_id in group_ids:
+        if not (created_group := await group_repo.get_data(row_ids=[group_id])):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Не найдена группа с указанным id {group_id}"
+            )
+
     deleted_rows = await group_repo.delete_data(row_ids=group_ids)
 
     return ResponseDelete(deleted_rows=deleted_rows, meta=Meta(total=len(deleted_rows)))
