@@ -51,6 +51,41 @@ async def get_chapter(
     )
 
 
+@methodical_book_router.post(
+    path='/',
+    summary='Добавить главу',
+    response_model=ResponseCreate[mb_schemes.MethodicalChaptersResponse]
+)
+async def create_chapter_methodical_book(
+    chapters: Annotated[List[mb_schemes.MethodicalChapterCreate], Body(
+        description="Тело главы",
+    )],
+    methodical_repo: MethodicalBookRepo = Depends(get_methodical_repo)
+):
+
+    for chapter in chapters:
+        if await methodical_repo.get_data(
+            row_filter={
+                'title': chapter.title,
+                'parent_id': chapter.parent_id
+            }
+        ):
+            logger.warning(f'Попытка вставки существующей главы в БД. Глава: {chapter}')
+            raise HTTPException(
+                status_code=400,
+                detail='Данная глава уже существует в БД'
+            )
+
+    new_chapters = await methodical_repo.insert_data(
+        body=[chapter.model_dump() for chapter in chapters]
+    )
+
+    return ResponseCreate(
+        data=new_chapters,
+        meta=Meta(total=len(new_chapters))
+    )
+
+
 @methodical_book_router.put(
     path='/',
     response_model=ResponseUpdate[mb_schemes.MethodicalChaptersResponse],
@@ -127,41 +162,6 @@ async def get_child_chapters(
     return ResponseData(
         data=chapters,
         meta=Meta(total=len(chapters))
-    )
-
-
-@methodical_book_router.post(
-    path='/',
-    summary='Добавить главу',
-    response_model=ResponseCreate[mb_schemes.MethodicalChaptersResponse]
-)
-async def create_chapter_methodical_book(
-    chapters: Annotated[List[mb_schemes.MethodicalChapterCreate], Body(
-        description="Тело главы",
-    )],
-    methodical_repo: MethodicalBookRepo = Depends(get_methodical_repo)
-):
-
-    for chapter in chapters:
-        if await methodical_repo.get_data(
-            row_filter={
-                'title': chapter.title,
-                'parent_id': chapter.parent_id
-            }
-        ):
-            logger.warning(f'Попытка вставки существующей главы в БД. Глава: {chapter}')
-            raise HTTPException(
-                status_code=400,
-                detail='Данная глава уже существует в БД'
-            )
-
-    new_chapters = await methodical_repo.insert_data(
-        body=[chapter.model_dump() for chapter in chapters]
-    )
-
-    return ResponseCreate(
-        data=new_chapters,
-        meta=Meta(total=len(new_chapters))
     )
 
 

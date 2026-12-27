@@ -66,29 +66,7 @@ async def create_group(
 
     return ResponseCreate(data=created_groups, meta=Meta(total=len(created_groups)))
 
-# Work
-@groups_router.delete(
-    path="/",
-    summary="Удалить группу детей",
-    response_model=ResponseDelete[pb_schemes.PiggyBankGroupResponse],
-    status_code=status.HTTP_200_OK
-)
-async def delete_group(
-    group_ids: Annotated[list[int], Query(description="ids удаляемых групп")],
-    group_repo: GroupsRepo = Depends(get_groups_repo),
-):
-    for group_id in group_ids:
-        if not (created_group := await group_repo.get_data(row_ids=[group_id])):
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Не найдена группа с указанным id {group_id}"
-            )
 
-    deleted_rows = await group_repo.delete_data(row_ids=group_ids)
-
-    return ResponseDelete(deleted_rows=deleted_rows, meta=Meta(total=len(deleted_rows)))
-
-# Work
 @groups_router.put(
     path="/",
     summary="Обновить группу детей",
@@ -112,3 +90,26 @@ async def update_group(
     return ResponseUpdate(
         updated_row=updated_group
     )
+
+
+# Work
+@groups_router.delete(
+    path="/",
+    summary="Удалить группу детей",
+    response_model=ResponseDelete[pb_schemes.PiggyBankGroupResponse],
+    status_code=status.HTTP_200_OK
+)
+async def delete_group(
+    group_ids: Annotated[list[int], Query(description="ids удаляемых групп")],
+    group_repo: GroupsRepo = Depends(get_groups_repo),
+):
+    for group_id in group_ids:
+        if not (created_group := await group_repo.get_data(row_ids=[group_id])):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Не найдена группа с указанным id {group_id}"
+            )
+
+    deleted_rows = await group_repo.delete_data(row_ids=group_ids)
+
+    return ResponseDelete(deleted_rows=deleted_rows, meta=Meta(total=len(deleted_rows)))

@@ -70,26 +70,6 @@ async def create_type_game(
     ):
         return ResponseCreate(data=new_types_game, meta=Meta(total=len(types_game)))
 
-# Work
-@types_game_router.delete(
-    path="/",
-    summary="Удалить тип игры",
-    response_model=ResponseDelete[pb_schemes.PiggyBankTypeGameResponse],
-)
-async def delete_type_game(
-    type_game_ids: Annotated[list[int], Query(description="Ids удаляемых записей")],
-    type_game_repo: TypesGameRepo = Depends(get_types_game_repo),
-):
-    for type_game_id in type_game_ids:
-        if not (created_type_group := await type_game_repo.get_data(row_ids=[type_game_id])):
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Не найден тип игры с указанным id {type_game_id}"
-            )
-
-    deleted_rows = await type_game_repo.delete_data(row_ids=type_game_ids)
-
-    return ResponseDelete(deleted_rows=deleted_rows)
 
 # Work
 @types_game_router.put(
@@ -113,3 +93,25 @@ async def update_type_game(
     )
 
     return ResponseUpdate(updated_row=updated_row)
+
+
+# Work
+@types_game_router.delete(
+    path="/",
+    summary="Удалить тип игры",
+    response_model=ResponseDelete[pb_schemes.PiggyBankTypeGameResponse],
+)
+async def delete_type_game(
+    type_game_ids: Annotated[list[int], Query(description="Ids удаляемых записей")],
+    type_game_repo: TypesGameRepo = Depends(get_types_game_repo),
+):
+    for type_game_id in type_game_ids:
+        if not (created_type_group := await type_game_repo.get_data(row_ids=[type_game_id])):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Не найден тип игры с указанным id {type_game_id}"
+            )
+
+    deleted_rows = await type_game_repo.delete_data(row_ids=type_game_ids)
+
+    return ResponseDelete(deleted_rows=deleted_rows)

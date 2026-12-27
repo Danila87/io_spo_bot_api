@@ -18,7 +18,7 @@ from common_lib.file_storage.file_manager import file_manager
 from database.repo.session import get_session
 from database.repo.legends import LegendsRepo
 from schemas import pyggy_bank as pb_schemes
-from schemas.responses import Meta, ResponseCreate, ResponseData
+from schemas.responses import Meta, ResponseCreate, ResponseData, ResponseUpdate
 from schemas.service import AdditionalPath
 
 PIGGY_BANK_LEGEND_TAG = "piggy_bank_legend"
@@ -102,6 +102,31 @@ async def create_legend(
 
     raise HTTPException(status_code=500, detail="Произошла ошибка при создании легенды")
 
+@legends_router.put(
+    path="/",
+    response_model=ResponseUpdate[pb_schemes.PiggyBankBaseStructureResponse],
+    summary="Обновить легенду"
+)
+async def update_legends(
+    legend: Annotated[pb_schemes.PiggyBankBaseStructureResponse, Body(description="Тело КТД")],
+    legend_repo: LegendsRepo = Depends(get_legends_repo)
+):
+    if not (created_legend := await legend_repo.get_data(
+        row_ids=[legend.id]
+    )):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Не найдена легенда с указанным id"
+        )
+
+    updated_row = await legend_repo.update_data(
+        row_id=legend.id,
+        body=legend.model_dump()
+    )
+
+    return ResponseUpdate(
+        updated_row=updated_row,
+    )
 
 @legends_router.put(
     path="/file/",
